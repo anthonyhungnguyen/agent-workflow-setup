@@ -5,12 +5,15 @@ Portable configuration for Antigravity, Claude Code, and Codex CLI: two Antigrav
 ## Contents
 
 ### Plugins (`plugins/`)
-- **`skill-routing`**: Auto-triggers the right skill by task scope (`impeccable` for UI edits, `humanizer` for outward-facing prose, `playwright-cli` for automated E2E/QA checks, `systematic-debugging` for bugs/test failures, and `verification-before-completion` before claiming work passes).
+- **`skill-routing`**: Auto-triggers the right skill by task scope (`impeccable` for UI edits, `humanizer` for outward-facing prose, `playwright-cli` for automated E2E/QA checks, `systematic-debugging` for bugs/test failures, `verification-before-completion` before claiming work passes, and `diff-review` / self-simplify passes after substantial code edits).
 - **`agent-workflow`**: Engineering guardrails covering risky-change awareness, verification against actual diffs, PR/MR hygiene, and plugin/global hygiene tests.
 
 ### Custom Skills (`skills/`)
 - **`tech-docs`**: Co-authoring and reviewing RFCs, technical specs, READMEs, Mermaid diagrams, and annotated product screenshots.
 - **`session-audit`**: Extracts metrics and friction signals from local Antigravity `transcript.jsonl` logs to diagnose retry loops and suggest rule improvements.
+
+### CLI Helpers (`bin/`)
+- **`diff-review`**: Installed to `~/.local/bin/diff-review`. Runs a fresh, read-only `agy` pass over `<merge-base>..working-tree` checking correctness, security, and code simplification.
 
 ### Upstream Skills Installed by `install.sh`
 - [`pbakaus/impeccable`](https://github.com/pbakaus/impeccable) — UI design commands, craft floor, deterministic slop detector (`detect`), and edit/stop hooks (`install.sh` runs `npx -y impeccable telemetry off` by default).

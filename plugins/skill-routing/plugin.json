@@ -2,5 +2,5 @@
   "name": "skill-routing",
   "displayName": "Skill Routing",
   "version": "1.0.0",
-  "description": "Auto-triggers installed global skills (impeccable, humanizer, playwright-cli, systematic-debugging, verification-before-completion) when tasks match their domain."
+  "description": "Auto-triggers installed global skills (impeccable, humanizer, playwright-cli, systematic-debugging, verification-before-completion) and post-edit code simplification when tasks match their domain."
 }

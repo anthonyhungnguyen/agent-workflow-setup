@@ -25,3 +25,9 @@ Applies when diagnosing any bug, failing test, build error, performance regressi
 ## 5. Before Claiming Done / Passing → `verification-before-completion`
 Applies right before claiming any fix, refactor, test suite, build, or PR is complete or passing. Skip for pure Q&A or read-only explanations.
 - Read and follow `~/.agents/skills/verification-before-completion/SKILL.md`: run the exact verification command fresh after the final edit, inspect full output and exit code, and base claims strictly on observed evidence.
+
+## 6. Post-Implementation Code Simplification → `diff-review` / Simplify Pass
+Applies after substantial code changes (new features, refactors, or multi-file diffs) before opening a PR/MR or wrapping up, and whenever asked to simplify/clean up code. Skip for tiny one-line edits, pure docs, or trivial config changes.
+- Run `diff-review <base>` (fresh read-only pass covering Correctness, Security, and Simplify) on substantial/multi-file diffs or risky changes, and fix concrete findings; on smaller non-trivial diffs, do a brief self-simplify pass directly over `git diff`.
+- Focus strictly on removing dead code, reusing existing helpers instead of duplicating logic, flattening unnecessary abstractions or over-defensive boilerplate, and dropping comments that restate code—without changing behavior or weakening tests.
+- Re-run verification (`verification-before-completion`) after applying simplification edits.

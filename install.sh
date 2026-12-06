@@ -36,8 +36,9 @@ trap 'rm -rf "$TMP_DIR"' EXIT
 AGY_PLUGINS_DIR="${HOME}/.gemini/config/plugins"
 AGENTS_SKILLS_DIR="${HOME}/.agents/skills"
 CLAUDE_SKILLS_DIR="${HOME}/.claude/skills"
+LOCAL_BIN_DIR="${HOME}/.local/bin"
 
-mkdir -p "$AGY_PLUGINS_DIR" "$AGENTS_SKILLS_DIR"
+mkdir -p "$AGY_PLUGINS_DIR" "$AGENTS_SKILLS_DIR" "$LOCAL_BIN_DIR"
 if [ "$NO_CLAUDE_LINKS" -eq 0 ]; then
   mkdir -p "$CLAUDE_SKILLS_DIR"
 fi
@@ -63,6 +64,15 @@ for skill in session-audit tech-docs; do
   link_claude_skill "$skill"
   echo "  - ${skill}"
 done
+
+echo "Installing CLI helpers into ${LOCAL_BIN_DIR}..."
+cp "${SCRIPT_DIR}/bin/diff-review" "${LOCAL_BIN_DIR}/diff-review"
+chmod +x "${LOCAL_BIN_DIR}/diff-review"
+echo "  - diff-review"
+case ":${PATH}:" in
+  *":${LOCAL_BIN_DIR}:"*) ;;
+  *) echo "Note: add ${LOCAL_BIN_DIR} to your PATH to invoke diff-review directly." ;;
+esac
 
 if [ "$SKIP_EXTERNAL" -eq 0 ]; then
   echo "Installing upstream skills..."

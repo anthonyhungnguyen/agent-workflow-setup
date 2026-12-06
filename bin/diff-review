@@ -1,0 +1,118 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [ -n "${DIFF_REVIEW_ACTIVE:-}" ]; then
+  exit 0
+fi
+export DIFF_REVIEW_ACTIVE=1
+
+if [ "${1:-}" = "-h" ] || [ "${1:-}" = "--help" ]; then
+  cat <<'EOF'
+Usage: diff-review [base_ref] [model]
+
+Run one fresh, read-only review over the full git diff <merge-base>..working-tree
+covering correctness, security, and simplification.
+
+Environment:
+  DIFF_REVIEW_MODEL   Override default reviewer model (default: gemini-4-neon-high).
+EOF
+  exit 0
+fi
+
+if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  echo "diff-review: not inside a git repository" >&2
+  exit 2
+fi
+
+BASE="${1:-}"
+if [ -z "$BASE" ]; then
+  ORIGIN_HEAD=$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null || true)
+  for cand in "$ORIGIN_HEAD" origin/main origin/master main master; do
+    if [ -n "$cand" ] && git rev-parse --verify --quiet "$cand" >/dev/null 2>&1; then
+      BASE="$cand"
+      break
+    fi
+  done
+fi
+
+if [ -z "$BASE" ]; then
+  echo "diff-review: could not infer base branch; pass one explicitly: diff-review <base_ref>" >&2
+  exit 2
+fi
+
+if ! git rev-parse --verify --quiet "$BASE" >/dev/null 2>&1; then
+  echo "diff-review: base ref '$BASE' not found" >&2
+  exit 2
+fi
+
+MERGE_BASE=$(git merge-base HEAD "$BASE" 2>/dev/null || echo "$BASE")
+UNTRACKED=$(git ls-files -o --exclude-standard)
+
+if git diff --quiet "$MERGE_BASE" -- && [ -z "$UNTRACKED" ]; then
+  echo "No diff against $BASE ($MERGE_BASE)."
+  exit 0
+fi
+
+MODEL="${2:-${DIFF_REVIEW_MODEL:-gemini-4-neon-high}}"
+
+PROBE_DIR="${HOME}/.gemini/antigravity-cli/cache"
+if [ -d "$PROBE_DIR" ]; then
+  PROBE_FILE="${PROBE_DIR}/.diff-review-$$"
+  if ! (: > "$PROBE_FILE") 2>/dev/null; then
+    echo "diff-review: running inside sandbox (cannot access ~/.gemini/antigravity-cli or Keychain) — retry outside sandbox (BypassSandbox: true)" >&2
+    exit 1
+  fi
+  rm -f "$PROBE_FILE"
+fi
+
+DIFF_STAT=$(git diff --stat "$MERGE_BASE" --)
+DIFF_FULL=$(git diff --no-color "$MERGE_BASE" --)
+INLINE_LIMIT=250000
+TMP_DIFF=""
+trap 'rm -f "${TMP_DIFF:-}"' EXIT
+
+if [ "${#DIFF_FULL}" -le "$INLINE_LIMIT" ]; then
+  DIFF_SECTION=$(cat <<EOF
+Review directly from the complete inline diff below.
+
+=== UNIFIED DIFF ===
+${DIFF_FULL}
+EOF
+)
+else
+  TMP_DIFF=$(mktemp /tmp/diff-review-XXXXXX.patch)
+  printf '%s\n' "$DIFF_FULL" > "$TMP_DIFF"
+  DIFF_LINES=$(wc -l < "$TMP_DIFF" | tr -d ' ')
+  DIFF_SECTION=$(cat <<EOF
+The full diff (${#DIFF_FULL} chars, ${DIFF_LINES} lines) is written to \`${TMP_DIFF}\`.
+Read ALL of \`${TMP_DIFF}\` from line 1 to ${DIFF_LINES} using \`read_file\` with \`StartLine\`/\`EndLine\` chunks so nothing is skipped.
+EOF
+)
+fi
+
+PROMPT=$(cat <<EOF
+Perform a strict, read-only code review of the full change against \`${BASE}\` (merge-base \`${MERGE_BASE}\`).
+Never modify files, commit, push, or run builds, tests, or repo-wide searches.
+Make at most 5 targeted \`read_file\` calls on repo files ONLY if needed to verify a specific caller, invariant, or untracked file.
+
+Inspect across three lenses in one pass:
+1. **Correctness**: real bugs, boundary/null/empty handling, error-path leaks, caller/contract mismatches, concurrency races, migration/rollback flaws, and weakened or deleted test assertions.
+2. **Security**: auth/authz bypasses, injection (SQL, shell, template, SSRF, path traversal), hardcoded secrets, unsafe defaults, trust-boundary violations, and blast radius.
+3. **Simplify**: dead code, duplicated logic that should reuse an existing helper, unnecessary abstractions, over-defensive boilerplate, and noisy comments that restate code instead of explaining a non-obvious invariant.
+
+Rules:
+- Report only concrete, grounded findings — skip style nitpicks and speculative hardening with no plausible trigger.
+- Group under **Blockers**, **Should-fix**, and **Simplify** (omit empty sections), formatted as \`path:line\` — one-sentence problem + minimal fix direction.
+- End with one line: \`PASS\` or \`NEEDS FIX (<count>)\`.
+
+=== UNTRACKED FILES ===
+${UNTRACKED:-"(none)"}
+
+=== DIFF STAT ===
+${DIFF_STAT:-"(empty)"}
+
+${DIFF_SECTION}
+EOF
+)
+
+agy --model "$MODEL" --dangerously-skip-permissions --disable-slash-commands --print-timeout 600s -p="$PROMPT" </dev/null
