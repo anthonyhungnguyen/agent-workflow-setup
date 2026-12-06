@@ -130,6 +130,7 @@ if [ "$SKIP_EXTERNAL" -eq 0 ]; then
     echo "  - microsoft/playwright-cli"
     npm install -g @playwright/cli@latest
     playwright-cli install --skills=agents --global
+    playwright-cli install-browser chrome-for-testing
     link_claude_skill "playwright-cli"
 
     echo "  - defuddle CLI"

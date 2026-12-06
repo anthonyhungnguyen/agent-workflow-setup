@@ -56,10 +56,11 @@ agy plugin disable skill-routing
 agy plugin enable skill-routing
 ```
 
-If you want Playwright headed browsers on a fresh machine, run:
+`install.sh` installs Chromium (`chrome-for-testing`) for `playwright-cli` automatically. If you need Firefox or WebKit engines, run:
 
 ```bash
-playwright-cli install-browser
+playwright-cli install-browser firefox
+playwright-cli install-browser webkit
 ```
 
 ## Credits and Licenses
