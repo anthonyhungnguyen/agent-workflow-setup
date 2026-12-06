@@ -94,12 +94,16 @@ if [ "$SKIP_EXTERNAL" -eq 0 ]; then
       -o "${AGENTS_SKILLS_DIR}/humanizer/LICENSE"
     link_claude_skill "humanizer"
 
-    echo "  - obra/superpowers (systematic-debugging, verification-before-completion)"
+    echo "  - obra/superpowers (systematic-debugging, verification-before-completion, test-driven-development)"
     SUPERPOWERS_RAW="https://raw.githubusercontent.com/obra/superpowers/main"
-    mkdir -p "${AGENTS_SKILLS_DIR}/systematic-debugging" "${AGENTS_SKILLS_DIR}/verification-before-completion"
+    mkdir -p \
+      "${AGENTS_SKILLS_DIR}/systematic-debugging" \
+      "${AGENTS_SKILLS_DIR}/verification-before-completion" \
+      "${AGENTS_SKILLS_DIR}/test-driven-development"
 
     curl -fsSL "${SUPERPOWERS_RAW}/LICENSE" -o "${AGENTS_SKILLS_DIR}/systematic-debugging/LICENSE"
     cp "${AGENTS_SKILLS_DIR}/systematic-debugging/LICENSE" "${AGENTS_SKILLS_DIR}/verification-before-completion/LICENSE"
+    cp "${AGENTS_SKILLS_DIR}/systematic-debugging/LICENSE" "${AGENTS_SKILLS_DIR}/test-driven-development/LICENSE"
 
     for fname in SKILL.md condition-based-waiting-example.ts condition-based-waiting.md defense-in-depth.md find-polluter.sh root-cause-tracing.md; do
       curl -fsSL "${SUPERPOWERS_RAW}/skills/systematic-debugging/${fname}" \
@@ -110,8 +114,14 @@ if [ "$SKIP_EXTERNAL" -eq 0 ]; then
     curl -fsSL "${SUPERPOWERS_RAW}/skills/verification-before-completion/SKILL.md" \
       -o "${AGENTS_SKILLS_DIR}/verification-before-completion/SKILL.md"
 
+    for fname in SKILL.md writing-good-tests.md; do
+      curl -fsSL "${SUPERPOWERS_RAW}/skills/test-driven-development/${fname}" \
+        -o "${AGENTS_SKILLS_DIR}/test-driven-development/${fname}"
+    done
+
     link_claude_skill "systematic-debugging"
     link_claude_skill "verification-before-completion"
+    link_claude_skill "test-driven-development"
   else
     echo "Warning: curl not found; skipped humanizer and superpowers skills." >&2
   fi
@@ -121,14 +131,17 @@ if [ "$SKIP_EXTERNAL" -eq 0 ]; then
     npm install -g @playwright/cli@latest
     playwright-cli install --skills=agents --global
     link_claude_skill "playwright-cli"
+
+    echo "  - defuddle CLI"
+    npm install -g defuddle@latest
   else
-    echo "Warning: npm not found; skipped @playwright/cli." >&2
+    echo "Warning: npm not found; skipped @playwright/cli and defuddle CLI." >&2
   fi
 
   if command -v git >/dev/null 2>&1; then
-    echo "  - kepano/obsidian-skills (obsidian-markdown, obsidian-bases, obsidian-cli, json-canvas)"
+    echo "  - kepano/obsidian-skills (obsidian-markdown, obsidian-bases, obsidian-cli, json-canvas, defuddle)"
     git clone --depth 1 --quiet "https://github.com/kepano/obsidian-skills.git" "${TMP_DIR}/obsidian-skills"
-    for skill in obsidian-markdown obsidian-bases obsidian-cli json-canvas; do
+    for skill in obsidian-markdown obsidian-bases obsidian-cli json-canvas defuddle; do
       rm -rf "${AGENTS_SKILLS_DIR}/${skill}"
       cp -R "${TMP_DIR}/obsidian-skills/plugins/obsidian/skills/${skill}" "${AGENTS_SKILLS_DIR}/${skill}"
       link_claude_skill "$skill"
@@ -139,8 +152,19 @@ if [ "$SKIP_EXTERNAL" -eq 0 ]; then
     rm -rf "${AGENTS_SKILLS_DIR}/drawio-skill"
     cp -R "${TMP_DIR}/drawio-skill/skills/drawio-skill" "${AGENTS_SKILLS_DIR}/drawio-skill"
     link_claude_skill "drawio-skill"
+
+    echo "  - trailofbits/skills (differential-review, sharp-edges, modern-cpp, property-based-testing)"
+    git clone --depth 1 --quiet "https://github.com/trailofbits/skills.git" "${TMP_DIR}/trailofbits-skills"
+    for skill in differential-review sharp-edges modern-cpp property-based-testing; do
+      rm -rf "${AGENTS_SKILLS_DIR}/${skill}"
+      cp -R "${TMP_DIR}/trailofbits-skills/plugins/${skill}/skills/${skill}" "${AGENTS_SKILLS_DIR}/${skill}"
+      if [ -f "${TMP_DIR}/trailofbits-skills/LICENSE" ] && [ ! -f "${AGENTS_SKILLS_DIR}/${skill}/LICENSE" ]; then
+        cp "${TMP_DIR}/trailofbits-skills/LICENSE" "${AGENTS_SKILLS_DIR}/${skill}/LICENSE"
+      fi
+      link_claude_skill "$skill"
+    done
   else
-    echo "Warning: git not found; skipped obsidian-skills and drawio-skill." >&2
+    echo "Warning: git not found; skipped obsidian-skills, drawio-skill, and trailofbits/skills." >&2
   fi
 fi
 

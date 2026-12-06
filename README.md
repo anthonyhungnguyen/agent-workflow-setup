@@ -19,14 +19,15 @@ Portable configuration for Antigravity, Claude Code, and Codex CLI: two Antigrav
 - [`pbakaus/impeccable`](https://github.com/pbakaus/impeccable) — UI design commands, craft floor, deterministic slop detector (`detect`), and edit/stop hooks (`install.sh` runs `npx -y impeccable telemetry off` by default).
 - [`blader/humanizer`](https://github.com/blader/humanizer) — Strips AI writing patterns from prose while keeping facts intact.
 - [`microsoft/playwright-cli`](https://github.com/microsoft/playwright-cli) — Token-efficient browser automation and E2E testing over ARIA snapshots.
-- [`obra/superpowers`](https://github.com/obra/superpowers) (`systematic-debugging`, `verification-before-completion`) — Root-cause-first debugging and fresh-evidence verification gates.
-- [`kepano/obsidian-skills`](https://github.com/kepano/obsidian-skills) (`obsidian-markdown`, `obsidian-bases`, `obsidian-cli`, `json-canvas`) — Obsidian Markdown syntax, Bases views, CLI operations, and JSON Canvas authoring.
+- [`obra/superpowers`](https://github.com/obra/superpowers) (`systematic-debugging`, `verification-before-completion`, `test-driven-development`) — Root-cause-first debugging, fresh-evidence verification gates, and strict Red/Green TDD.
+- [`kepano/obsidian-skills`](https://github.com/kepano/obsidian-skills) (`obsidian-markdown`, `obsidian-bases`, `obsidian-cli`, `json-canvas`, `defuddle`) — Obsidian Markdown syntax, Bases views, CLI operations, JSON Canvas authoring, and clean web-to-Markdown extraction (`install.sh` also installs `npm install -g defuddle`).
 - [`Agents365-ai/drawio-skill`](https://github.com/Agents365-ai/drawio-skill) (`drawio-skill`) — Editable `.drawio` architecture, UML/ERD, sequence, and network diagrams.
+- [`trailofbits/skills`](https://github.com/trailofbits/skills) (`differential-review`, `sharp-edges`, `modern-cpp`, `property-based-testing`) — Security-focused differential PR review, footgun/insecure-API analysis, modern C++20/23/26 idioms, and property-based testing.
 
 ## Prerequisites
 
 - `git`, `curl`, and `python3`
-- Node.js 20+ (`npm` and `npx`) for `impeccable` and `@playwright/cli`
+- Node.js 20+ (`npm` and `npx`) for `impeccable`, `@playwright/cli`, and `defuddle`
 - `agy` CLI (optional; used at the end of `install.sh` to validate installed plugins)
 
 ## Install
@@ -64,4 +65,4 @@ playwright-cli install-browser
 ## Credits and Licenses
 
 - Custom plugins and skills in this repository are original configurations.
-- `impeccable` (`pbakaus/impeccable`), `humanizer` (`blader/humanizer`), `playwright-cli` (`microsoft/playwright-cli`), `superpowers` (`obra/superpowers`), `obsidian-skills` (`kepano/obsidian-skills`), and `drawio-skill` (`Agents365-ai/drawio-skill`) remain under their respective upstream licenses and are downloaded from their official repositories during install.
+- `impeccable` (`pbakaus/impeccable`), `humanizer` (`blader/humanizer`), `playwright-cli` (`microsoft/playwright-cli`), `superpowers` (`obra/superpowers`), `obsidian-skills` (`kepano/obsidian-skills`), `drawio-skill` (`Agents365-ai/drawio-skill`), and `trailofbits/skills` remain under their respective upstream licenses and are downloaded from their official repositories during install.
