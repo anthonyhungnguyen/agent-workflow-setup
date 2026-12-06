@@ -1,0 +1,6 @@
+{
+  "name": "agent-workflow",
+  "displayName": "Agent Workflow",
+  "version": "1.0.0",
+  "description": "Minimal engineering rules for verification, risky-change awareness, and clean MR/PR hygiene."
+}
