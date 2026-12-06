@@ -164,8 +164,17 @@ if [ "$SKIP_EXTERNAL" -eq 0 ]; then
       fi
       link_claude_skill "$skill"
     done
+
+    echo "  - poteto/how"
+    git clone --depth 1 --quiet "https://github.com/poteto/how.git" "${TMP_DIR}/how"
+    rm -rf "${AGENTS_SKILLS_DIR}/how"
+    cp -R "${TMP_DIR}/how/skills/how" "${AGENTS_SKILLS_DIR}/how"
+    if [ -f "${TMP_DIR}/how/LICENSE" ] && [ ! -f "${AGENTS_SKILLS_DIR}/how/LICENSE" ]; then
+      cp "${TMP_DIR}/how/LICENSE" "${AGENTS_SKILLS_DIR}/how/LICENSE"
+    fi
+    link_claude_skill "how"
   else
-    echo "Warning: git not found; skipped obsidian-skills, drawio-skill, and trailofbits/skills." >&2
+    echo "Warning: git not found; skipped obsidian-skills, drawio-skill, trailofbits/skills, and poteto/how." >&2
   fi
 fi
 

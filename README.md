@@ -10,7 +10,7 @@ Portable configuration for Antigravity, Claude Code, and Codex CLI: two Antigrav
 
 ### Custom Skills (`skills/`)
 - **`tech-docs`**: Co-authoring and reviewing RFCs, technical specs, READMEs, Mermaid diagrams, and annotated product screenshots.
-- **`session-audit`**: Extracts metrics and friction signals from local Antigravity `transcript.jsonl` logs to diagnose retry loops and suggest rule improvements.
+- **`session-audit`**: Extracts metrics and friction signals from local Antigravity `transcript.jsonl` logs to diagnose retry loops, prune stale rules/skills, promote recurring prose fixes to mechanical checks, and suggest rule improvements.
 
 ### CLI Helpers (`bin/`)
 - **`diff-review`**: Installed to `~/.local/bin/diff-review`. Runs a fresh, read-only `agy` pass over `<merge-base>..working-tree` checking correctness, security, and code simplification.
@@ -23,6 +23,13 @@ Portable configuration for Antigravity, Claude Code, and Codex CLI: two Antigrav
 - [`kepano/obsidian-skills`](https://github.com/kepano/obsidian-skills) (`obsidian-markdown`, `obsidian-bases`, `obsidian-cli`, `json-canvas`, `defuddle`) — Obsidian Markdown syntax, Bases views, CLI operations, JSON Canvas authoring, and clean web-to-Markdown extraction (`install.sh` also installs `npm install -g defuddle`).
 - [`Agents365-ai/drawio-skill`](https://github.com/Agents365-ai/drawio-skill) (`drawio-skill`) — Editable `.drawio` architecture, UML/ERD, sequence, and network diagrams.
 - [`trailofbits/skills`](https://github.com/trailofbits/skills) (`differential-review`, `sharp-edges`, `modern-cpp`, `property-based-testing`) — Security-focused differential PR review, footgun/insecure-API analysis, modern C++20/23/26 idioms, and property-based testing.
+- [`poteto/how`](https://github.com/poteto/how) (`how`) — Parallel codebase exploration, senior-onboarding architecture explanations, and optional multi-angle critique.
+
+### Repo-Level Templates (`templates/`)
+- [`templates/repo-AGENTS.md`](templates/repo-AGENTS.md) — Starter project `AGENTS.md` (architecture map, fast verification commands, repo-specific footguns, and "corrections as code" notes).
+- [`templates/repo-verify-skill/SKILL.md`](templates/repo-verify-skill/SKILL.md) — Starter project-local verification skill (`verify-project`) with `doctor` health check and a scoped feature verification table.
+
+Copy either template into a repository's root (`AGENTS.md`) or `.agents/skills/verify-project/` when hardening a specific project.
 
 ## Prerequisites
 
@@ -76,4 +83,4 @@ When you edit `skill-routing`, `agent-workflow`, `tech-docs`, `session-audit`, o
 ## Credits and Licenses
 
 - Custom plugins and skills in this repository are original configurations.
-- `impeccable` (`pbakaus/impeccable`), `humanizer` (`blader/humanizer`), `playwright-cli` (`microsoft/playwright-cli`), `superpowers` (`obra/superpowers`), `obsidian-skills` (`kepano/obsidian-skills`), `drawio-skill` (`Agents365-ai/drawio-skill`), and `trailofbits/skills` remain under their respective upstream licenses and are downloaded from their official repositories during install.
+- `impeccable` (`pbakaus/impeccable`), `humanizer` (`blader/humanizer`), `playwright-cli` (`microsoft/playwright-cli`), `superpowers` (`obra/superpowers`), `obsidian-skills` (`kepano/obsidian-skills`), `drawio-skill` (`Agents365-ai/drawio-skill`), `trailofbits/skills`, and `poteto/how` remain under their respective upstream licenses and are downloaded from their official repositories during install.
