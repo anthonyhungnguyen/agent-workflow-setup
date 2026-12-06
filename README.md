@@ -64,6 +64,9 @@ flowchart TD
 - [`Agents365-ai/drawio-skill`](https://github.com/Agents365-ai/drawio-skill) (`drawio-skill`) — Editable `.drawio` architecture, UML/ERD, sequence, and network diagrams.
 - [`trailofbits/skills`](https://github.com/trailofbits/skills) (`differential-review`, `sharp-edges`, `modern-cpp`, `property-based-testing`) — Security-focused differential PR review, footgun/insecure-API analysis, modern C++20/23/26 idioms, and property-based testing.
 - [`poteto/how`](https://github.com/poteto/how) (`how`) — Parallel codebase exploration, senior-onboarding architecture explanations, and optional multi-angle critique.
+- [`ibelick/skills`](https://github.com/ibelick/skills) (`extract-taste`) — Extracts palette, typography, type scale, components, and motion from any visual reference into an editable HTML/CSS canvas (`taste/`).
+- [`emilkowalski/skills`](https://github.com/emilkowalski/skills) (`emil-design-eng`) — Tactile UI micro-interaction craft (press/hover states, popover origin, tooltip timing, motion feel).
+- [`juliusbrussee/caveman`](https://github.com/juliusbrussee/caveman) (`caveman`) — Opt-in terse output mode (`/caveman`) that strips conversational filler while preserving code and technical facts.
 
 ### Repo-Level Templates (`templates/`)
 - [`templates/repo-AGENTS.md`](templates/repo-AGENTS.md) — Starter project `AGENTS.md` (architecture map, fast verification commands, repo-specific footguns, and "corrections as code" notes).
@@ -123,4 +126,4 @@ When you edit `skill-routing`, `agent-workflow`, `tech-docs`, `session-audit`, o
 ## Credits and Licenses
 
 - Custom plugins and skills in this repository are original configurations.
-- `impeccable` (`pbakaus/impeccable`), `humanizer` (`blader/humanizer`), `playwright-cli` (`microsoft/playwright-cli`), `superpowers` (`obra/superpowers`), `obsidian-skills` (`kepano/obsidian-skills`), `drawio-skill` (`Agents365-ai/drawio-skill`), `trailofbits/skills`, and `poteto/how` remain under their respective upstream licenses and are downloaded from their official repositories during install.
+- `impeccable` (`pbakaus/impeccable`), `humanizer` (`blader/humanizer`), `playwright-cli` (`microsoft/playwright-cli`), `superpowers` (`obra/superpowers`), `obsidian-skills` (`kepano/obsidian-skills`), `drawio-skill` (`Agents365-ai/drawio-skill`), `trailofbits/skills`, `poteto/how`, `ibelick/skills`, `emilkowalski/skills`, and `juliusbrussee/caveman` remain under their respective upstream licenses and are downloaded from their official repositories during install.

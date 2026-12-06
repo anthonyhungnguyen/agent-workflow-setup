@@ -122,8 +122,24 @@ if [ "$SKIP_EXTERNAL" -eq 0 ]; then
     link_claude_skill "systematic-debugging"
     link_claude_skill "verification-before-completion"
     link_claude_skill "test-driven-development"
+
+    echo "  - emilkowalski/skills (emil-design-eng)"
+    mkdir -p "${AGENTS_SKILLS_DIR}/emil-design-eng"
+    curl -fsSL "https://raw.githubusercontent.com/emilkowalski/skills/main/skills/emil-design-eng/SKILL.md" \
+      -o "${AGENTS_SKILLS_DIR}/emil-design-eng/SKILL.md"
+    curl -fsSL "https://raw.githubusercontent.com/emilkowalski/skills/main/LICENSE" \
+      -o "${AGENTS_SKILLS_DIR}/emil-design-eng/LICENSE"
+    link_claude_skill "emil-design-eng"
+
+    echo "  - juliusbrussee/caveman (caveman SKILL.md only)"
+    mkdir -p "${AGENTS_SKILLS_DIR}/caveman"
+    curl -fsSL "https://raw.githubusercontent.com/juliusbrussee/caveman/main/skills/caveman/SKILL.md" \
+      -o "${AGENTS_SKILLS_DIR}/caveman/SKILL.md"
+    curl -fsSL "https://raw.githubusercontent.com/juliusbrussee/caveman/main/LICENSE-MIT" \
+      -o "${AGENTS_SKILLS_DIR}/caveman/LICENSE"
+    link_claude_skill "caveman"
   else
-    echo "Warning: curl not found; skipped humanizer and superpowers skills." >&2
+    echo "Warning: curl not found; skipped humanizer, superpowers, emil-design-eng, and caveman skills." >&2
   fi
 
   if command -v npm >/dev/null 2>&1; then
@@ -173,8 +189,17 @@ if [ "$SKIP_EXTERNAL" -eq 0 ]; then
       cp "${TMP_DIR}/how/LICENSE" "${AGENTS_SKILLS_DIR}/how/LICENSE"
     fi
     link_claude_skill "how"
+
+    echo "  - ibelick/skills (extract-taste)"
+    git clone --depth 1 --quiet "https://github.com/ibelick/skills.git" "${TMP_DIR}/ibelick-skills"
+    rm -rf "${AGENTS_SKILLS_DIR}/extract-taste"
+    cp -R "${TMP_DIR}/ibelick-skills/skills/extract-taste" "${AGENTS_SKILLS_DIR}/extract-taste"
+    if [ -f "${TMP_DIR}/ibelick-skills/LICENSE" ] && [ ! -f "${AGENTS_SKILLS_DIR}/extract-taste/LICENSE" ]; then
+      cp "${TMP_DIR}/ibelick-skills/LICENSE" "${AGENTS_SKILLS_DIR}/extract-taste/LICENSE"
+    fi
+    link_claude_skill "extract-taste"
   else
-    echo "Warning: git not found; skipped obsidian-skills, drawio-skill, trailofbits/skills, and poteto/how." >&2
+    echo "Warning: git not found; skipped obsidian-skills, drawio-skill, trailofbits/skills, poteto/how, and extract-taste." >&2
   fi
 fi
 
