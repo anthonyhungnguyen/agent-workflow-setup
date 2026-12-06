@@ -2,6 +2,46 @@
 
 Portable configuration for Antigravity, Claude Code, and Codex CLI: two Antigravity rule plugins, two custom skills, and an installer that pulls the companion upstream skills.
 
+## Workflow
+
+```mermaid
+flowchart TD
+    req["Incoming Task"] --> base["Always-On Baseline: agent-workflow + skill-routing"]
+
+    subgraph route["Task-Scoped Auto-Routing"]
+        ui["UI / Frontend Edit"] --> imp["impeccable + craft-floor + hooks.json + polish"]
+        qa["Web QA / E2E"] --> pw["playwright-cli (ARIA snapshots)"]
+        bug["Bug / Test Failure"] --> dbg["systematic-debugging (root cause first, 3-fail halt)"]
+        feat["Feature / Refactor"] --> dev["Implement (Context7, how, TDD, Trail of Bits)"]
+        doc["Outward Prose (PR, RFC, README)"] --> hum["humanizer + tech-docs"]
+    end
+
+    base --> ui
+    base --> qa
+    base --> bug
+    base --> feat
+    base --> doc
+
+    subgraph gate["Pre-Completion Quality Gate"]
+        simp["Code Simplify (diff-review / self-simplify)"] --> ver["verification-before-completion (fresh command + exit code)"]
+    end
+
+    imp --> simp
+    pw --> simp
+    dbg --> simp
+    dev --> simp
+
+    ver --> ship["Ready to Ship"]
+    hum --> ship
+
+    subgraph feedback["Feedback & Drift Loop"]
+        audit["session-audit (meditate prune) + /learn"] --> sync["sync.sh -> GitHub + CI"]
+    end
+
+    ship -.-> audit
+    sync -.-> base
+```
+
 ## Contents
 
 ### Plugins (`plugins/`)
