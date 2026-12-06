@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check shell script syntax
+        run: bash -n install.sh sync.sh bin/diff-review
+
+      - name: Validate plugins, skills, and hygiene
+        run: |
+          PYTHONDONTWRITEBYTECODE=1 python3 - <<'EOF'
+          import importlib.util
+          import json
+          import re
+          from pathlib import Path
+
+          repo = Path(".").resolve()
+
+          for pdir in sorted((repo / "plugins").iterdir()):
+              if not pdir.is_dir():
+                  continue
+              pjson = pdir / "plugin.json"
+              assert pjson.is_file(), f"Missing {pjson}"
+              meta = json.loads(pjson.read_text(encoding="utf-8"))
+              for key in ("name", "version", "description"):
+                  assert isinstance(meta.get(key), str) and meta[key].strip(), f"Invalid {key} in {pjson}"
+              rules = pdir / "rules" / "AGENTS.md"
+              assert rules.is_file(), f"Missing {rules}"
+              assert rules.stat().st_size <= 24000, f"Rule exceeds 24 KB limit: {rules}"
+
+          for sdir in sorted((repo / "skills").iterdir()):
+              if not sdir.is_dir():
+                  continue
+              skill_md = sdir / "SKILL.md"
+              assert skill_md.is_file(), f"Missing {skill_md}"
+              text = skill_md.read_text(encoding="utf-8")
+              m = re.match(r"^---\r?\n(.*?)\r?\n---", text, re.DOTALL)
+              assert m, f"Missing YAML frontmatter in {skill_md}"
+              fm = m.group(1)
+              assert re.search(r"(?m)^name:\s*\S+", fm), f"Missing name in {skill_md}"
+              assert re.search(r"(?m)^description:\s*\S+", fm), f"Missing description in {skill_md}"
+
+          integrity = repo / "plugins" / "agent-workflow" / "tests" / "test_plugin_integrity.py"
+          spec = importlib.util.spec_from_file_location(integrity.stem, integrity)
+          mod = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(mod)
+          for name in sorted(dir(mod)):
+              if name.startswith("test_"):
+                  getattr(mod, name)()
+                  print(f"PASS test_plugin_integrity.py::{name}")
+
+          bad_artifacts = [
+              p for p in repo.rglob("*")
+              if ".git" not in p.parts
+              and (p.name in {"__pycache__", ".ruff_cache", ".pytest_cache", ".DS_Store"} or p.suffix == ".pyc" or ".bak" in p.name)
+          ]
+          assert not bad_artifacts, f"Unwanted cache/backup artifacts found: {bad_artifacts}"
+
+          home_path_re = re.compile(r"/(?:Users|home)/[A-Za-z0-9._-]+/")
+          for path in sorted(repo.rglob("*")):
+              if ".git" in path.parts or not path.is_file():
+                  continue
+              try:
+                  content = path.read_text(encoding="utf-8")
+              except UnicodeDecodeError:
+                  continue
+              for lineno, line in enumerate(content.splitlines(), 1):
+                  assert not home_path_re.search(line), f"Hardcoded home path in {path.relative_to(repo)}:{lineno}: {line}"
+          print("All plugin, skill, and hygiene checks passed.")
+          EOF
+
+      - name: Dry-run install.sh --skip-external in clean HOME
+        run: |
+          FAKE_HOME="$(mktemp -d)"
+          trap 'rm -rf "$FAKE_HOME"' EXIT
+          HOME="$FAKE_HOME" ./install.sh --skip-external
+          test -f "$FAKE_HOME/.gemini/config/plugins/skill-routing/rules/AGENTS.md"
+          test -f "$FAKE_HOME/.gemini/config/plugins/agent-workflow/rules/AGENTS.md"
+          test -L "$FAKE_HOME/.claude/skills/session-audit"
+          test -L "$FAKE_HOME/.claude/skills/tech-docs"
+          test -f "$FAKE_HOME/.agents/skills/session-audit/SKILL.md"
+          test -f "$FAKE_HOME/.agents/skills/tech-docs/SKILL.md"
+          test -x "$FAKE_HOME/.local/bin/diff-review"

@@ -63,6 +63,16 @@ playwright-cli install-browser firefox
 playwright-cli install-browser webkit
 ```
 
+## Syncing Local Changes Back
+
+When you edit `skill-routing`, `agent-workflow`, `tech-docs`, `session-audit`, or `diff-review` on your machine, pull them back into this repository without overwriting local-only rules:
+
+```bash
+./sync.sh
+```
+
+`sync.sh` copies the live directories into `plugins/`, `skills/`, and `bin/`, replaces `$HOME` with `~`, applies any machine-local sanitization rules from `~/.config/agent-workflow-setup/sanitize.json` (kept outside the repo), checks shell syntax and plugins, and prints `git status` / `git diff --stat` for review.
+
 ## Credits and Licenses
 
 - Custom plugins and skills in this repository are original configurations.
