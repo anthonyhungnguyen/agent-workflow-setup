@@ -97,6 +97,16 @@ Start a new session or reload Antigravity after running `./install.sh`.
 ./install.sh --no-claude-links  # Skip creating symlinks under ~/.claude/skills/
 ```
 
+### OpenCode v2
+
+Run `./opencode/install.sh` separately with Python 3 available. It backs up your OpenCode config,
+prints the backup path, then replaces `AGENTS.md` and installs four agents, the `mr-create` and
+`mr-review` skills, and a shell safety plugin. It leaves `opencode.json` intact.
+
+The coder uses `openai/gpt-6-luna`. The two read-only reviewers and the breaker use
+`openai/gpt-6.3-astra`. If your provider uses different model IDs, edit the `model` fields
+in `opencode/agents/` before installing.
+
 ## Managing Plugins
 
 Toggle automatic skill routing on or off in Antigravity without removing the skills:

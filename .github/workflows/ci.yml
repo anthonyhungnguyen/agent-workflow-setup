@@ -14,6 +14,17 @@ jobs:
       - name: Check shell script syntax
         run: bash -n install.sh sync.sh bin/diff-review
 
+      - name: Check OpenCode shell policy and isolated install
+        run: |
+          node --test opencode/opencode.test.mjs
+          export HOME="$(mktemp -d)"
+          export XDG_CONFIG_HOME="$HOME/.config"
+          ./opencode/install.sh
+          diff -r opencode/plugins "$XDG_CONFIG_HOME/opencode/plugins"
+          diff -r opencode/agents "$XDG_CONFIG_HOME/opencode/agents"
+          diff -r opencode/skills "$XDG_CONFIG_HOME/opencode/skills"
+          cmp opencode/AGENTS.md "$XDG_CONFIG_HOME/opencode/AGENTS.md"
+
       - name: Validate plugins, skills, and hygiene
         run: |
           PYTHONDONTWRITEBYTECODE=1 python3 - <<'EOF'
