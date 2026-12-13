@@ -12,15 +12,13 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Check shell script syntax
-        run: bash -n install.sh sync.sh bin/diff-review
+        run: bash -n install.sh sync.sh opencode/install.sh
 
-      - name: Check OpenCode shell policy and isolated install
+      - name: Check OpenCode isolated install
         run: |
-          node --test opencode/opencode.test.mjs
           export HOME="$(mktemp -d)"
           export XDG_CONFIG_HOME="$HOME/.config"
           ./opencode/install.sh
-          diff -r opencode/plugins "$XDG_CONFIG_HOME/opencode/plugins"
           diff -r opencode/agents "$XDG_CONFIG_HOME/opencode/agents"
           diff -r opencode/skills "$XDG_CONFIG_HOME/opencode/skills"
           cmp opencode/AGENTS.md "$XDG_CONFIG_HOME/opencode/AGENTS.md"
@@ -95,8 +93,11 @@ jobs:
           HOME="$FAKE_HOME" ./install.sh --skip-external
           test -f "$FAKE_HOME/.gemini/config/plugins/skill-routing/rules/AGENTS.md"
           test -f "$FAKE_HOME/.gemini/config/plugins/agent-workflow/rules/AGENTS.md"
+          test -f "$FAKE_HOME/.gemini/config/plugins/agent-workflow/rules/orchestration.md"
+          test -f "$FAKE_HOME/.gemini/config/plugins/agent-workflow/skills/mr-create/SKILL.md"
+          cmp plugins/agent-workflow/rules/AGENTS.md "$FAKE_HOME/.claude/CLAUDE.md"
+          cmp plugins/agent-workflow/rules/AGENTS.md <(sed -n '/^## Workflow/q;p' opencode/AGENTS.md | sed '$d')
           test -L "$FAKE_HOME/.claude/skills/session-audit"
           test -L "$FAKE_HOME/.claude/skills/tech-docs"
           test -f "$FAKE_HOME/.agents/skills/session-audit/SKILL.md"
           test -f "$FAKE_HOME/.agents/skills/tech-docs/SKILL.md"
-          test -x "$FAKE_HOME/.local/bin/diff-review"

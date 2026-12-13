@@ -3,6 +3,7 @@ set -euo pipefail
 
 SKIP_EXTERNAL=0
 NO_CLAUDE_LINKS=0
+NO_CLAUDE_RULES=0
 
 for arg in "$@"; do
   case "$arg" in
@@ -12,6 +13,9 @@ for arg in "$@"; do
     --no-claude-links)
       NO_CLAUDE_LINKS=1
       ;;
+    --no-claude-rules)
+      NO_CLAUDE_RULES=1
+      ;;
     -h|--help)
       cat <<'EOF'
 Usage: ./install.sh [options]
@@ -19,6 +23,7 @@ Usage: ./install.sh [options]
 Options:
   --skip-external    Install only the local plugins and custom skills in this repo
   --no-claude-links  Do not create symlinks under ~/.claude/skills/
+  --no-claude-rules  Do not install the root rules as ~/.claude/CLAUDE.md
   -h, --help         Show this help message
 EOF
       exit 0
@@ -36,9 +41,8 @@ trap 'rm -rf "$TMP_DIR"' EXIT
 AGY_PLUGINS_DIR="${HOME}/.gemini/config/plugins"
 AGENTS_SKILLS_DIR="${HOME}/.agents/skills"
 CLAUDE_SKILLS_DIR="${HOME}/.claude/skills"
-LOCAL_BIN_DIR="${HOME}/.local/bin"
 
-mkdir -p "$AGY_PLUGINS_DIR" "$AGENTS_SKILLS_DIR" "$LOCAL_BIN_DIR"
+mkdir -p "$AGY_PLUGINS_DIR" "$AGENTS_SKILLS_DIR"
 if [ "$NO_CLAUDE_LINKS" -eq 0 ]; then
   mkdir -p "$CLAUDE_SKILLS_DIR"
 fi
@@ -57,6 +61,19 @@ for plugin in skill-routing agent-workflow; do
   echo "  - ${plugin}"
 done
 
+if [ "$NO_CLAUDE_RULES" -eq 0 ]; then
+  claude_md="${HOME}/.claude/CLAUDE.md"
+  rules="${SCRIPT_DIR}/plugins/agent-workflow/rules/AGENTS.md"
+  mkdir -p "${HOME}/.claude"
+  if [ -f "$claude_md" ] && ! cmp -s "$rules" "$claude_md"; then
+    backup="$(mktemp "${HOME}/.claude-md-backup.XXXXXXXX")"
+    cp "$claude_md" "$backup"
+    echo "Previous ~/.claude/CLAUDE.md saved to ${backup}"
+  fi
+  cp "$rules" "$claude_md"
+  echo "Installed root rules to ${claude_md}"
+fi
+
 echo "Installing custom skills into ${AGENTS_SKILLS_DIR}..."
 for skill in session-audit tech-docs; do
   rm -rf "${AGENTS_SKILLS_DIR}/${skill}"
@@ -64,15 +81,6 @@ for skill in session-audit tech-docs; do
   link_claude_skill "$skill"
   echo "  - ${skill}"
 done
-
-echo "Installing CLI helpers into ${LOCAL_BIN_DIR}..."
-cp "${SCRIPT_DIR}/bin/diff-review" "${LOCAL_BIN_DIR}/diff-review"
-chmod +x "${LOCAL_BIN_DIR}/diff-review"
-echo "  - diff-review"
-case ":${PATH}:" in
-  *":${LOCAL_BIN_DIR}:"*) ;;
-  *) echo "Note: add ${LOCAL_BIN_DIR} to your PATH to invoke diff-review directly." ;;
-esac
 
 if [ "$SKIP_EXTERNAL" -eq 0 ]; then
   echo "Installing upstream skills..."
@@ -210,4 +218,6 @@ if command -v agy >/dev/null 2>&1; then
 fi
 
 echo ""
+echo "Personal rules that stay out of this repo: put them in ~/.claude/rules/*.md (Claude Code) and in"
+echo "a private plugin such as ${AGY_PLUGINS_DIR}/agent-workflow-private/rules/AGENTS.md (Antigravity)."
 echo "Install complete. Start a new conversation or reload Antigravity/Claude Code to load the plugins and skills."
