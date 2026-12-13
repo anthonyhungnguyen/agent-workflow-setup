@@ -4,7 +4,6 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 AGY_PLUGINS_DIR="${HOME}/.gemini/config/plugins"
 AGENTS_SKILLS_DIR="${HOME}/.agents/skills"
-LOCAL_BIN_DIR="${HOME}/.local/bin"
 SANITIZE_CFG="${XDG_CONFIG_HOME:-$HOME/.config}/agent-workflow-setup/sanitize.json"
 
 echo "Syncing live plugins and skills into ${SCRIPT_DIR}..."
@@ -35,15 +34,6 @@ for skill in session-audit tech-docs; do
   echo "  - skills/${skill}"
 done
 
-if [ ! -f "${LOCAL_BIN_DIR}/diff-review" ]; then
-  echo "Error: missing live CLI helper: ${LOCAL_BIN_DIR}/diff-review" >&2
-  exit 1
-fi
-mkdir -p "${SCRIPT_DIR}/bin"
-cp "${LOCAL_BIN_DIR}/diff-review" "${SCRIPT_DIR}/bin/diff-review"
-chmod +x "${SCRIPT_DIR}/bin/diff-review"
-echo "  - bin/diff-review"
-
 echo "Sanitizing paths and local overrides..."
 PYTHONDONTWRITEBYTECODE=1 python3 - "$SCRIPT_DIR" "$SANITIZE_CFG" <<'EOF'
 import json
@@ -70,14 +60,14 @@ for rel_path, pairs in cfg.get("replacements", {}).items():
     target.write_text(text, encoding="utf-8")
 
 text_exts = {".md", ".py", ".sh", ".json", ".js", ".yml", ".yaml"}
-synced_roots = [repo / "plugins", repo / "skills", repo / "bin"]
+synced_roots = [repo / "plugins", repo / "skills"]
 for root in synced_roots:
     if not root.exists():
         continue
     for path in root.rglob("*"):
         if not path.is_file():
             continue
-        if path.suffix in text_exts or path.parent.name == "bin":
+        if path.suffix in text_exts:
             text = path.read_text(encoding="utf-8")
             if home_str in text:
                 path.write_text(text.replace(home_str, "~"), encoding="utf-8")
@@ -109,7 +99,7 @@ if leaks:
 EOF
 
 echo "Running syntax and plugin checks..."
-bash -n "${SCRIPT_DIR}/install.sh" "${SCRIPT_DIR}/sync.sh" "${SCRIPT_DIR}/bin/diff-review"
+bash -n "${SCRIPT_DIR}/install.sh" "${SCRIPT_DIR}/sync.sh"
 if command -v agy >/dev/null 2>&1; then
   agy plugin validate "${SCRIPT_DIR}/plugins/skill-routing" --strict
   agy plugin validate "${SCRIPT_DIR}/plugins/agent-workflow" --strict

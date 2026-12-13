@@ -27,9 +27,9 @@ Applies when diagnosing bugs, failing tests, build errors, performance regressio
 Applies right before claiming any fix, refactor, test suite, build, or PR passes or is complete. Skip for read-only Q&A.
 - Follow `~/.agents/skills/verification-before-completion/SKILL.md`: run the verification command fresh after the final edit and inspect full output and exit code.
 
-## 6. Post-Implementation Code Simplification → `diff-review` / Simplify Pass
+## 6. Post-Implementation Code Simplification → `reviewer` / Simplify Pass
 Applies after substantial code changes (features, refactors, multi-file diffs) before opening a PR/MR or wrapping up, and when asked to simplify code. Skip for tiny one-line edits or pure docs.
-- Run `diff-review <base>` on substantial/multi-file or risky diffs and fix concrete findings; on smaller non-trivial diffs, do a brief self-simplify pass over `git diff` (remove dead code, reuse helpers, flatten unnecessary abstractions/boilerplate, drop restating comments) without changing behavior or weakening tests.
+- Run the `reviewer` subagent on the diff of substantial/multi-file or risky changes and fix concrete findings; on smaller non-trivial diffs, do a brief self-simplify pass over `git diff` (remove dead code, reuse helpers, flatten unnecessary abstractions/boilerplate, drop restating comments) without changing behavior or weakening tests.
 - Re-run verification (`verification-before-completion`) after simplification edits.
 
 ## 7. Code & Test Anti-Slop Guards

@@ -6,11 +6,6 @@ description: >-
 
 # Creating an MR
 
-The safety-gate hook already refuses: pushing `wip:` commits or AI attribution, committing or pushing
-high-confidence secrets, committing removed test assertions or new skip markers without confirmation,
-and `glab mr create` / `gh pr create` without the assignee and squash/delete-branch flags. This skill
-covers what it can't check.
-
 ## 1. Agree on what goes in
 
 If the user has not listed the changes, show a short numbered list of what the MR will contain and aim
@@ -43,6 +38,7 @@ git diff $BASE..HEAD -U0 | grep '^+' | grep -nE 'TODO|FIXME|HACK|XXX|noqa|eslint
 - Cut added comments to the ones a reader would otherwise get wrong (a workaround, a non-obvious invariant).
 - Fix each debt hit in this MR (also commented-out code, copy-pasted logic, hardcoded hosts/IDs, manual
   steps outside git the change depends on). What truly can't be fixed now goes under `Known gaps`.
+- No AI attribution (`Co-Authored-By`, "Generated with") in commits, the title or the description.
 - A real secret anywhere in branch history: remove it from history and tell the user to rotate it if it
   was ever pushed.
 

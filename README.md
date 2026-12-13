@@ -23,7 +23,7 @@ flowchart TD
     base --> doc
 
     subgraph gate["Pre-Completion Quality Gate"]
-        simp["Code Simplify (diff-review / self-simplify)"] --> ver["verification-before-completion (fresh command + exit code)"]
+        simp["Code Simplify (reviewer subagent / self-simplify)"] --> ver["verification-before-completion (fresh command + exit code)"]
     end
 
     imp --> simp
@@ -45,15 +45,12 @@ flowchart TD
 ## Contents
 
 ### Plugins (`plugins/`)
-- **`skill-routing`**: Auto-triggers the right skill by task scope (`impeccable` for UI edits, `humanizer` for outward-facing prose, `playwright-cli` for automated E2E/QA checks, `systematic-debugging` for bugs/test failures, `verification-before-completion` before claiming work passes, and `diff-review` / self-simplify passes after substantial code edits).
-- **`agent-workflow`**: Engineering guardrails covering risky-change awareness, verification against actual diffs, PR/MR hygiene, and plugin/global hygiene tests.
+- **`skill-routing`**: Auto-triggers the right skill by task scope (`impeccable` for UI edits, `humanizer` for outward-facing prose, `playwright-cli` for automated E2E/QA checks, `systematic-debugging` for bugs/test failures, `verification-before-completion` before claiming work passes, and a `reviewer` subagent / self-simplify pass after substantial code edits).
+- **`agent-workflow`**: The root engineering rules (`rules/AGENTS.md`, also installed as `~/.claude/CLAUDE.md`), an Antigravity-only workflow section (`rules/orchestration.md`: plan once, review gate, break-it pass), the `coder` / `reviewer` / `security-reviewer` / `breaker` subagents, and the `mr-create` / `mr-review` skills. There is no safety hook; the harness's own permission prompts are the guard.
 
 ### Custom Skills (`skills/`)
 - **`tech-docs`**: Co-authoring and reviewing RFCs, technical specs, READMEs, Mermaid diagrams, and annotated product screenshots.
 - **`session-audit`**: Extracts metrics and friction signals from local Antigravity `transcript.jsonl` logs to diagnose retry loops, prune stale rules/skills, promote recurring prose fixes to mechanical checks, and suggest rule improvements.
-
-### CLI Helpers (`bin/`)
-- **`diff-review`**: Installed to `~/.local/bin/diff-review`. Runs a fresh, read-only `agy` pass over `<merge-base>..working-tree` checking correctness, security, and code simplification.
 
 ### Upstream Skills Installed by `install.sh`
 - [`pbakaus/impeccable`](https://github.com/pbakaus/impeccable) — UI design commands, craft floor, deterministic slop detector (`detect`), and edit/stop hooks (`install.sh` runs `npx -y impeccable telemetry off` by default).
@@ -95,13 +92,28 @@ Start a new session or reload Antigravity after running `./install.sh`.
 ```bash
 ./install.sh --skip-external    # Install only plugins/ and skills/ from this repo
 ./install.sh --no-claude-links  # Skip creating symlinks under ~/.claude/skills/
+./install.sh --no-claude-rules  # Leave ~/.claude/CLAUDE.md alone
 ```
+
+`install.sh` copies `plugins/agent-workflow/rules/AGENTS.md` to `~/.claude/CLAUDE.md`, saving any different
+previous copy next to your home folder first.
+
+### Personal rules
+
+Keep rules that only apply to you or your company out of this repo, so a reinstall never drops them and they are
+never published:
+
+- Claude Code: any `~/.claude/rules/*.md` file loads in every project alongside `~/.claude/CLAUDE.md`.
+- Antigravity: a private plugin, e.g. `~/.gemini/config/plugins/agent-workflow-private/` with a `plugin.json`
+  and `rules/AGENTS.md`. `install.sh` never touches it.
 
 ### OpenCode v2
 
 Run `./opencode/install.sh` separately with Python 3 available. It backs up your OpenCode config,
-prints the backup path, then replaces `AGENTS.md` and installs four agents, the `mr-create` and
-`mr-review` skills, and a shell safety plugin. It leaves `opencode.json` intact.
+prints the backup path, then replaces `AGENTS.md` and installs four agents and the `mr-create` and
+`mr-review` skills. It leaves `opencode.json` intact. The root rules at the top of `opencode/AGENTS.md`
+must match `plugins/agent-workflow/rules/AGENTS.md`; CI checks this. Earlier versions installed a shell
+safety plugin; remove `~/.config/opencode/plugins/agent-workflow/` by hand if you have it.
 
 The coder uses `openai/gpt-6-luna`. The two read-only reviewers and the breaker use
 `openai/gpt-6.3-astra`. If your provider uses different model IDs, edit the `model` fields
@@ -125,13 +137,13 @@ playwright-cli install-browser webkit
 
 ## Syncing Local Changes Back
 
-When you edit `skill-routing`, `agent-workflow`, `tech-docs`, `session-audit`, or `diff-review` on your machine, pull them back into this repository without overwriting local-only rules:
+When you edit `skill-routing`, `agent-workflow`, `tech-docs`, or `session-audit` on your machine, pull them back into this repository without overwriting local-only rules:
 
 ```bash
 ./sync.sh
 ```
 
-`sync.sh` copies the live directories into `plugins/`, `skills/`, and `bin/`, replaces `$HOME` with `~`, applies any machine-local sanitization rules from `~/.config/agent-workflow-setup/sanitize.json` (kept outside the repo), checks shell syntax and plugins, and prints `git status` / `git diff --stat` for review.
+`sync.sh` copies the live directories into `plugins/` and `skills/`, replaces `$HOME` with `~`, applies any machine-local sanitization rules from `~/.config/agent-workflow-setup/sanitize.json` (kept outside the repo), checks shell syntax and plugins, and prints `git status` / `git diff --stat` for review.
 
 ## Credits and Licenses
 

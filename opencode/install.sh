@@ -1,9 +1,8 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")"
-python3 -I plugins/agent-workflow/safety-gate.py </dev/null >/dev/null
 dst="${XDG_CONFIG_HOME:-$HOME/.config}/opencode"
-for dir in agents skills skills/mr-create skills/mr-review plugins plugins/agent-workflow; do
+for dir in agents skills skills/mr-create skills/mr-review; do
   if [ -L "$dst/$dir" ]; then
     echo "Refusing to install through symlink: $dst/$dir" >&2
     exit 1
@@ -14,7 +13,7 @@ if [ -d "$dst" ]; then
   cp -a "$dst/." "$backup/opencode"
   echo "Previous configuration: $backup/opencode"
 fi
-mkdir -p "$dst/agents" "$dst/skills" "$dst/plugins/agent-workflow"
+mkdir -p "$dst/agents" "$dst/skills"
 # Replace the OpenCode link itself, never its Antigravity target.
 rules=$(mktemp "$dst/.AGENTS.XXXXXXXX")
 install -m 644 AGENTS.md "$rules"
@@ -24,5 +23,3 @@ for skill in mr-create mr-review; do
   mkdir -p "$dst/skills/$skill"
   install -m 644 "skills/$skill/SKILL.md" "$dst/skills/$skill/"
 done
-install -m 644 plugins/agent-workflow/safety-gate.py "$dst/plugins/agent-workflow/"
-install -m 644 plugins/agent-workflow/index.js "$dst/plugins/agent-workflow/"
