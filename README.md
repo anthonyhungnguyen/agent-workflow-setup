@@ -11,25 +11,22 @@ flowchart TD
     subgraph route["Task-Scoped Auto-Routing"]
         ui["UI / Frontend Edit"] --> imp["impeccable + craft-floor + hooks.json + polish"]
         qa["Web QA / E2E"] --> pw["playwright-cli (ARIA snapshots)"]
-        bug["Bug / Test Failure"] --> dbg["systematic-debugging (root cause first, 3-fail halt)"]
-        feat["Feature / Refactor"] --> dev["Implement (Context7, how, TDD, Trail of Bits)"]
+        feat["Feature / Bug / Refactor"] --> dev["Implement (how + anti-slop guards)"]
         doc["Outward Prose (PR, RFC, README)"] --> hum["humanizer + tech-docs"]
     end
 
     base --> ui
     base --> qa
-    base --> bug
     base --> feat
     base --> doc
 
     subgraph gate["Pre-Completion Quality Gate"]
-        simp["Code Simplify (reviewer subagent / self-simplify)"] --> ver["verification-before-completion (fresh command + exit code)"]
+        rev["Review (reviewer / security-reviewer on substantial or risky diffs)"] --> ver["Fresh command & exit-code verification"]
     end
 
-    imp --> simp
-    pw --> simp
-    dbg --> simp
-    dev --> simp
+    imp --> rev
+    pw --> rev
+    dev --> rev
 
     ver --> ship["Ready to Ship"]
     hum --> ship
@@ -45,8 +42,8 @@ flowchart TD
 ## Contents
 
 ### Plugins (`plugins/`)
-- **`skill-routing`**: Auto-triggers the right skill by task scope (`impeccable` for UI edits, `humanizer` for outward-facing prose, `playwright-cli` for automated E2E/QA checks, `systematic-debugging` for bugs/test failures, `verification-before-completion` before claiming work passes, and a `reviewer` subagent / self-simplify pass after substantial code edits).
-- **`agent-workflow`**: The root engineering rules (`rules/AGENTS.md`, also installed as `~/.claude/CLAUDE.md`), an Antigravity-only workflow section (`rules/orchestration.md`: plan once, review gate, break-it pass), the `coder` / `reviewer` / `security-reviewer` / `breaker` subagents, and the `mr-create` / `mr-review` skills. There is no safety hook; the harness's own permission prompts are the guard.
+- **`skill-routing`**: Auto-triggers the high-signal skills by task scope (`impeccable` for UI edits, `humanizer` for outward-facing prose, `playwright-cli` for automated E2E/QA checks) plus code/test anti-slop guards.
+- **`agent-workflow`**: The root engineering rules (`rules/AGENTS.md`, also installed as `~/.claude/CLAUDE.md`), an Antigravity-only workflow section (`rules/orchestration.md`: challenge first, scoped plans, subagent delegation and review), the `coder` / `reviewer` / `security-reviewer` / `breaker` subagents, and the `mr-create` / `mr-review` skills. There is no safety hook; the harness's own permission prompts are the guard.
 
 ### Custom Skills (`skills/`)
 - **`tech-docs`**: Co-authoring and reviewing RFCs, technical specs, READMEs, Mermaid diagrams, and annotated product screenshots.
@@ -56,14 +53,7 @@ flowchart TD
 - [`pbakaus/impeccable`](https://github.com/pbakaus/impeccable) — UI design commands, craft floor, deterministic slop detector (`detect`), and edit/stop hooks (`install.sh` runs `npx -y impeccable telemetry off` by default).
 - [`blader/humanizer`](https://github.com/blader/humanizer) — Strips AI writing patterns from prose while keeping facts intact.
 - [`microsoft/playwright-cli`](https://github.com/microsoft/playwright-cli) — Token-efficient browser automation and E2E testing over ARIA snapshots.
-- [`obra/superpowers`](https://github.com/obra/superpowers) (`systematic-debugging`, `verification-before-completion`, `test-driven-development`) — Root-cause-first debugging, fresh-evidence verification gates, and strict Red/Green TDD.
-- [`kepano/obsidian-skills`](https://github.com/kepano/obsidian-skills) (`obsidian-markdown`, `obsidian-bases`, `obsidian-cli`, `json-canvas`, `defuddle`) — Obsidian Markdown syntax, Bases views, CLI operations, JSON Canvas authoring, and clean web-to-Markdown extraction (`install.sh` also installs `npm install -g defuddle`).
-- [`Agents365-ai/drawio-skill`](https://github.com/Agents365-ai/drawio-skill) (`drawio-skill`) — Editable `.drawio` architecture, UML/ERD, sequence, and network diagrams.
-- [`trailofbits/skills`](https://github.com/trailofbits/skills) (`differential-review`, `sharp-edges`, `modern-cpp`, `property-based-testing`) — Security-focused differential PR review, footgun/insecure-API analysis, modern C++20/23/26 idioms, and property-based testing.
-- [`poteto/how`](https://github.com/poteto/how) (`how`) — Parallel codebase exploration, senior-onboarding architecture explanations, and optional multi-angle critique.
-- [`ibelick/skills`](https://github.com/ibelick/skills) (`extract-taste`) — Extracts palette, typography, type scale, components, and motion from any visual reference into an editable HTML/CSS canvas (`taste/`).
-- [`emilkowalski/skills`](https://github.com/emilkowalski/skills) (`emil-design-eng`) — Tactile UI micro-interaction craft (press/hover states, popover origin, tooltip timing, motion feel).
-- [`juliusbrussee/caveman`](https://github.com/juliusbrussee/caveman) (`caveman`) — Opt-in terse output mode (`/caveman`) that strips conversational filler while preserving code and technical facts.
+- [`poteto/how`](https://github.com/poteto/how) — Parallel codebase exploration, senior-onboarding architecture explanations, and optional multi-angle critique.
 
 ### Repo-Level Templates (`templates/`)
 - [`templates/repo-AGENTS.md`](templates/repo-AGENTS.md) — Starter project `AGENTS.md` (architecture map, fast verification commands, repo-specific footguns, and "corrections as code" notes).
@@ -74,7 +64,7 @@ Copy either template into a repository's root (`AGENTS.md`) or `.agents/skills/v
 ## Prerequisites
 
 - `git`, `curl`, and `python3`
-- Node.js 20+ (`npm` and `npx`) for `impeccable`, `@playwright/cli`, and `defuddle`
+- Node.js 20+ (`npm` and `npx`) for `impeccable` and `@playwright/cli`
 - `agy` CLI (optional; used at the end of `install.sh` to validate installed plugins)
 
 ## Install
@@ -148,4 +138,4 @@ When you edit `skill-routing`, `agent-workflow`, `tech-docs`, or `session-audit`
 ## Credits and Licenses
 
 - Custom plugins and skills in this repository are original configurations.
-- `impeccable` (`pbakaus/impeccable`), `humanizer` (`blader/humanizer`), `playwright-cli` (`microsoft/playwright-cli`), `superpowers` (`obra/superpowers`), `obsidian-skills` (`kepano/obsidian-skills`), `drawio-skill` (`Agents365-ai/drawio-skill`), `trailofbits/skills`, `poteto/how`, `ibelick/skills`, `emilkowalski/skills`, and `juliusbrussee/caveman` remain under their respective upstream licenses and are downloaded from their official repositories during install.
+- `impeccable` (`pbakaus/impeccable`), `humanizer` (`blader/humanizer`), `playwright-cli` (`microsoft/playwright-cli`), and `how` (`poteto/how`) remain under their respective upstream licenses and are downloaded from their official repositories during install.

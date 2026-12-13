@@ -19,20 +19,7 @@ Applies to headless/scripted E2E checks, DOM/console/network verification after 
 - Follow `~/.agents/skills/playwright-cli/SKILL.md` (pass `--browser=chromium` if system Chrome is unavailable) and close temporary sessions (`playwright-cli close` / `close-all`) when done.
 - Keep visual interactive browsing, authenticated personal apps, and explicit browser previews on Antigravity's built-in `browser` subagent.
 
-## 4. Bugs & Test Failures → `systematic-debugging`
-Applies when diagnosing bugs, failing tests, build errors, performance regressions, or unexpected runtime behavior. Skip for straightforward new features or pure Q&A.
-- Follow `~/.agents/skills/systematic-debugging/SKILL.md`: reproduce and prove root cause before editing; if 3 fix attempts fail, stop and question the assumption/architecture.
-
-## 5. Before Claiming Done / Passing → `verification-before-completion`
-Applies right before claiming any fix, refactor, test suite, build, or PR passes or is complete. Skip for read-only Q&A.
-- Follow `~/.agents/skills/verification-before-completion/SKILL.md`: run the verification command fresh after the final edit and inspect full output and exit code.
-
-## 6. Post-Implementation Code Simplification → `reviewer` / Simplify Pass
-Applies after substantial code changes (features, refactors, multi-file diffs) before opening a PR/MR or wrapping up, and when asked to simplify code. Skip for tiny one-line edits or pure docs.
-- Run the `reviewer` subagent on the diff of substantial/multi-file or risky changes and fix concrete findings; on smaller non-trivial diffs, do a brief self-simplify pass over `git diff` (remove dead code, reuse helpers, flatten unnecessary abstractions/boilerplate, drop restating comments) without changing behavior or weakening tests.
-- Re-run verification (`verification-before-completion`) after simplification edits.
-
-## 7. Code & Test Anti-Slop Guards
+## 4. Code & Test Anti-Slop Guards
 Applies to code and test edits. Skip for pure docs or read-only Q&A.
 - **No silent fallbacks**: Don't swallow errors into silent defaults (`null`/`[]`/no-ops) or add unrequested backwards-compat shims; validate at boundaries and let unexpected failures surface.
 - **No speculative bloat**: Skip single-use wrappers, unused config flags, and narration/changelog comments (only comment non-obvious *why*).
